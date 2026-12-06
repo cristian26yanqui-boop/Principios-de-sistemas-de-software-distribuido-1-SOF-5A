@@ -1,0 +1,47 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.json:json:20240303'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+application {
+    mainClass = 'game.Client'
+}
+
+// Parametros por defecto exigidos por la consigna: host=localhost, puerto=8080.
+// Ejemplo remoto: gradle runClient -Phost=192.168.1.10 -Pport=8080
+def hostArg = (project.findProperty('host') ?: 'localhost').toString()
+def portArg = (project.findProperty('port') ?: '8080').toString()
+
+tasks.register('runServer', JavaExec) {
+    group = 'game'
+    description = 'Inicia el servidor TCP (puerto por defecto 8080)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'game.Server'
+    args(portArg)
+    standardInput = System.in
+}
+
+tasks.register('runClient', JavaExec) {
+    group = 'game'
+    description = 'Inicia el cliente TCP con interfaz grafica (localhost:8080 por defecto)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'game.Client'
+    args(hostArg, portArg)
+    standardInput = System.in
+}

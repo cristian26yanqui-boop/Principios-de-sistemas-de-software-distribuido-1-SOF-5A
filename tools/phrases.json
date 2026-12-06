@@ -1,0 +1,32 @@
+[
+  {"id":"vader","name":"Darth Vader","color":"#1b1b2f","phrases":[
+    "Yo soy tu padre.",
+    "Encuentro tu falta de fe perturbadora.",
+    "Únete a mí y gobernaremos la galaxia como padre e hijo.",
+    "Cuando nos vimos por última vez yo era el aprendiz; ahora soy el maestro."]},
+  {"id":"yoda","name":"Yoda","color":"#2d6a4f","phrases":[
+    "Hazlo o no lo hagas, pero no lo intentes.",
+    "El miedo es el camino hacia el Lado Oscuro.",
+    "El tamaño no importa. Fíjate en mí.",
+    "Mucho que aprender todavía tienes."]},
+  {"id":"terminator","name":"Terminator","color":"#8d0801","phrases":[
+    "Volveré.",
+    "Hasta la vista, baby.",
+    "Ven conmigo si quieres vivir.",
+    "Necesito tu ropa, tus botas y tu motocicleta."]},
+  {"id":"forrest","name":"Forrest Gump","color":"#355070","phrases":[
+    "La vida es como una caja de bombones: nunca sabes lo que te va a tocar.",
+    "Tonto es el que hace tonterías.",
+    "Corre, Forrest, corre.",
+    "Eso es todo lo que tengo que decir sobre eso."]},
+  {"id":"buzz","name":"Buzz Lightyear","color":"#6a4c93","phrases":[
+    "¡Al infinito y más allá!",
+    "Esto no es volar, es caer con estilo.",
+    "Yo soy Buzz Lightyear, guardián espacial.",
+    "No soy un juguete, soy un guardián espacial de verdad."]},
+  {"id":"dory","name":"Dory","color":"#0077b6","phrases":[
+    "Sigue nadando, sigue nadando.",
+    "Tengo pérdida de memoria a corto plazo.",
+    "Puedo hablar ballenés.",
+    "Hola, soy Dory... ¿qué estaba diciendo?"]}
+]
