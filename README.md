@@ -3,17 +3,15 @@
 **Estudiante:** Cristian Yanqui  
 **Asignatura:** Principios de Sistemas de Software Distribuido (5.º semestre · Ingeniería · UIDE)  
 **Evaluación:** Unidades 2 y 3 (Protocolos de comunicación, sockets TCP/UDP y algoritmos distribuidos)  
-**Video de demostración (HD 720p · 02:42 · subtítulos en español latino):** [Ver en GitHub](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/blob/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4) · [Descarga directa (.mp4)](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/raw/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4)
+**Video de demostración:** [Ver en GitHub](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/blob/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4) · [Descarga directa (.mp4)](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/raw/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4)
 
 Aplicación cliente-servidor en Java donde el jugador debe adivinar **qué personaje de una película dijo la frase** mostrada en una imagen dentro de un tiempo límite.
 
 - **`tcp/`** — Implementación completa sobre **TCP** con protocolo propio en **JSON**, interfaz gráfica Swing, 6 personajes × 4 pistas, temporizador de 1 minuto, puntuación, marcador persistente (`leaderboard.json`), idempotencia por `requestId` y reinicio de partida.
 - **`udp/`** — Implementación reducida sobre **UDP** donde el cliente envía su nombre en JSON y el servidor responde con una imagen (avatar PNG en Base64).
-- **`img/`** — Imágenes PNG del juego (24 pistas de personajes, `win.png`, `lose.png` y 5 avatares para UDP). Regenerables con `tools/make_images.ps1`.
-- **`docs/uml.png`** — Diagrama UML principal de clases en formato imagen (además de los diagramas Mermaid incluidos en este documento).
-- **`docs/Demo_Autonomo2_Cristian_Yanqui.mp4`** — Screencast demostrativo en vivo entre dos computadoras en red (Laptop A cliente ↔ Laptop B servidor en puerto `8080`).
-
-> **Nota sobre el código base (`Starter-2-1.zip`):** El archivo anexo en Canvas corresponde a otras actividades (`activity1` de lista de cadenas y `activity2` con Protobuf y arte ASCII) y no incluye las clases GUI mencionadas en el enunciado (`ClientGui`, `PicturePanel`, `OutputPanel`, `GridMaker`) ni la carpeta `img/`. Conforme a lo indicado por el docente en la sesión de la Semana 4, se desarrolló una implementación propia y completa en Java + Swing + Gradle respetando el 100 % de los requisitos funcionales, técnicos y de rúbrica.
+- **`img/`** — Imágenes PNG del juego (24 pistas de personajes, `win.png`, `lose.png` y 5 avatares para UDP).
+- **`docs/uml.png`** — Diagrama UML principal de clases.
+- **`docs/Demo_Autonomo2_Cristian_Yanqui.mp4`** — Video demostrativo de ejecución remota entre dos computadoras en red (puerto `8080`).
 
 ---
 
@@ -70,13 +68,11 @@ Con parámetros personalizados (por ejemplo, para conectarse a un servidor remot
 # En el cliente local (Linux / macOS / CMD)
 ./gradlew runClient -Phost=<IP_DEL_SERVIDOR> -Pport=8080
 
-# Nota para Windows PowerShell (entrecomillar -P cuando el host lleva puntos):
+# En Windows PowerShell:
 .\gradlew.bat runClient "-Phost=192.168.110.194" "-Pport=8080"
 ```
 
 ### 2.2. Versión UDP (intercambio nombre → imagen)
-
-> Detén primero el servidor TCP si ambos van a usar el puerto `8080` en la misma máquina, o pasa `-Pport=8081`.
 
 ```bash
 # Terminal 1 — Servidor UDP (por defecto puerto 8080)
@@ -102,10 +98,6 @@ Con host/puerto personalizados:
 cd tcp && ./gradlew build
 cd ../udp && ./gradlew build
 ```
-
-> **Notas operativas:**
-> - Ejecuta los comandos desde `tcp/` o `udp/`; ambos servidores buscan automáticamente las imágenes en `../img` (o en `img/`, o en `-Dimg.dir=<ruta>`).
-> - El marcador persistente se guarda automáticamente en `tcp/leaderboard.json` mediante escritura atómica (`.tmp` + reemplazo).
 
 ---
 
@@ -401,18 +393,18 @@ sequenceDiagram
 ## 7. Video de demostración (ejecución remota real)
 
 - **Archivo en el repositorio:** [`docs/Demo_Autonomo2_Cristian_Yanqui.mp4`](docs/Demo_Autonomo2_Cristian_Yanqui.mp4)
-- **Enlace directo en GitHub:** [Ver / Descargar video (MP4 · 1280×720 · 02:42 · subtítulos en español latino)](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/blob/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4) · [Descarga directa (Raw)](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/raw/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4)
-- **Topología demostrada en vivo:** **Laptop A** (cliente Swing/Gradle, IP `192.168.110.17`) ↔ **Laptop B** (servidores TCP y UDP en vivo, IP `192.168.110.194:8080`, puertos habilitados en firewall).
+- **Enlaces directos:** [Ver en GitHub](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/blob/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4) · [Descarga directa (.mp4)](https://github.com/cristian26yanqui-boop/Principios-de-sistemas-de-software-distribuido-1-SOF-5A/raw/main/docs/Demo_Autonomo2_Cristian_Yanqui.mp4)
+- **Topología demostrada en vivo:** **Laptop A** (cliente, IP `192.168.110.17`) ↔ **Laptop B** (servidores TCP y UDP, IP `192.168.110.194:8080`).
 
 | Segmento | Contenido demostrado en vivo |
 | :--- | :--- |
-| `00:00 – 00:22` | Portada, estructura del proyecto en GitHub (`tcp/`, `udp/`, `img/`, `docs/uml.png`, `README.md`) y diagrama UML. |
-| `00:22 – 00:41` | Verificación real de red (`ipconfig` de Laptop A) y comandos Gradle para conexión remota hacia Laptop B (`192.168.110.194:8080`). |
-| `00:41 – 01:18` | **Partida 1 TCP (Victoria real):** validación de respuesta vacía, 4 pistas con `more` + error explícito `[error NO_MORE_CLUES]`, `next`, intento fallido (`Shrek`), 3 aciertos (*Forrest Gump*, *Buzz Lightyear*, *Darth Vader*), imagen `win.png` (**¡FELICITACIONES!**, 29 pts) y marcador Top 5. |
-| `01:18 – 01:45` | **Partida 2 TCP (Derrota real por tiempo):** clic en *Sí, jugar otra partida*, revisión del protocolo JSON y fórmula de puntuación mientras corre el temporizador de 60 s en Laptop B, alerta roja en los últimos 10 s e imagen `lose.png` (**DERROTA**, revelando *Yoda*). |
-| `01:45 – 02:07` | **Cierre ordenado + Persistencia:** clic en *No, salir* (`continue: false` → `bye`), conexión inmediata de un segundo cliente real (*Ana*) demostrando servidor siempre disponible y persistencia en `leaderboard.json`. |
-| `02:07 – 02:27` | **Versión reducida UDP (`192.168.110.194:8080`):** envío de `Cristian` (`avatar_3.png`) y `Ana` (`avatar_4.png`) con respuesta PNG en Base64 dentro de un datagrama UDP (timeout 3 s, 3 reintentos). |
-| `02:27 – 02:42` | Resumen final de verificación de los 12/12 puntos de la rúbrica. |
+| `00:00 – 00:22` | Portada, estructura del proyecto (`tcp/`, `udp/`, `img/`, `docs/uml.png`, `README.md`) y diagrama UML. |
+| `00:22 – 00:41` | Verificación real de red (`ipconfig` de Laptop A) y comandos Gradle hacia Laptop B (`192.168.110.194:8080`). |
+| `00:41 – 01:18` | **Partida 1 TCP (Victoria):** validación de respuesta vacía, 4 pistas con `more` + `[error NO_MORE_CLUES]`, `next`, intento fallido (`Shrek`), 3 aciertos (*Forrest Gump*, *Buzz Lightyear*, *Darth Vader*), imagen `win.png` (29 pts) y marcador Top 5. |
+| `01:18 – 01:45` | **Partida 2 TCP (Derrota por tiempo):** clic en *Sí, jugar otra partida*, protocolo JSON y puntuación, alerta roja en los últimos 10 s e imagen `lose.png` (revelando *Yoda*). |
+| `01:45 – 02:07` | **Cierre ordenado y persistencia:** *No, salir* (`continue: false` → `bye`) y conexión inmediata del segundo cliente (*Ana*) mostrando los puntajes en `leaderboard.json`. |
+| `02:07 – 02:27` | **Versión reducida UDP (`192.168.110.194:8080`):** envío de `Cristian` (`avatar_3.png`) y `Ana` (`avatar_4.png`) con timeout de 3 s y 3 reintentos. |
+| `02:27 – 02:42` | Resumen de verificación de la rúbrica. |
 
 ---
 
@@ -423,8 +415,8 @@ autonomo2/
 ├── README.md
 ├── .gitignore
 ├── docs/
-│   ├── uml.png                                # Diagrama UML principal (imagen)
-│   └── Demo_Autonomo2_Cristian_Yanqui.mp4     # Video de demostración (HD 720p, subtítulos)
+│   ├── uml.png                                # Diagrama UML principal
+│   └── Demo_Autonomo2_Cristian_Yanqui.mp4     # Video de demostración
 ├── img/                                       # 24 imágenes de pistas + win.png + lose.png + 5 avatares UDP
 ├── tools/
 │   ├── phrases.json               # Catálogo fuente de frases
