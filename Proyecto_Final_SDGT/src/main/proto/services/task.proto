@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "service";
+option java_outer_classname = "TaskProto";
+
+package services;
+
+// Servicio propio del Proyecto Final (SDGT): Gestion Distribuida de Tareas Pendientes.
+// Cumple Tarea 2 (>= 2 RPCs distintos, entradas requeridas, respuestas distintas, campo repeated)
+// y soporta replicacion entre nodos TaskServer para alta disponibilidad.
+service TaskManager {
+  rpc createTask (CreateTaskReq) returns (TaskRes) {}
+  rpc listTasks (ListTasksReq) returns (TaskListRes) {}
+  rpc completeTask (TaskIdReq) returns (TaskRes) {}
+  rpc deleteTask (TaskIdReq) returns (TaskRes) {}
+  // RPC interno de sincronizacion entre replicas TaskServer
+  rpc replicate (ReplicateReq) returns (TaskRes) {}
+}
+
+message Task {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  string priority = 4;        // "ALTA", "MEDIA", "BAJA"
+  bool done = 5;
+  int64 createdAt = 6;
+  string createdByNode = 7;   // nodo que registro originalmente la tarea
+  string requestId = 8;       // clave de idempotencia ante reintentos por failover
+}
+
+message CreateTaskReq {
+  string title = 1;
+  string description = 2;
+  string priority = 3;
+  string requestId = 4;
+}
+
+message ListTasksReq {
+  string filter = 1;          // "all", "pending", "done"
+}
+
+message TaskIdReq {
+  string id = 1;
+  string requestId = 2;
+}
+
+message ReplicateReq {
+  enum Op {
+    UPSERT = 0;
+    DELETE = 1;
+  }
+  Op op = 1;
+  Task task = 2;
+}
+
+message TaskRes {
+  bool isSuccess = 1;
+  string error = 2;
+  Task task = 3;
+  string handledByNode = 4;
+}
+
+message TaskListRes {
+  bool isSuccess = 1;
+  string error = 2;
+  repeated Task tasks = 3;
+  int32 pendingCount = 4;
+  int32 completedCount = 5;
+  string handledByNode = 6;
+}

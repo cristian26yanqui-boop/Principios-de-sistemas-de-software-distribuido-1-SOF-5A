@@ -1,0 +1,98 @@
+plugins {
+    id 'java'
+    id 'com.google.protobuf' version '0.9.4'
+}
+
+description = 'SDGT - Sistema Distribuido de Gestion de Tareas (gRPC + Registry)'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+}
+
+def grpcVersion = '1.33.1'
+def protobufVersion = '3.13.0'
+
+dependencies {
+    implementation files('lib/Registry.jar')
+    implementation 'org.json:json:20200518'
+    implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
+    implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+    implementation "io.grpc:grpc-stub:${grpcVersion}"
+    implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
+    compileOnly 'org.apache.tomcat:annotations-api:6.0.53'
+}
+
+protobuf {
+    protoc { artifact = "com.google.protobuf:protoc:${protobufVersion}" }
+    plugins { grpc { artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}" } }
+    generateProtoTasks { all()*.plugins { grpc {} } }
+}
+
+// ---------------------------------------------------------------------------
+// Parametros por defecto (sobrescribibles con -Pnombre=valor)
+// ---------------------------------------------------------------------------
+def prop = { String name, Object dflt -> (project.findProperty(name) ?: dflt).toString() }
+
+ext.registryHost    = prop('registryHost', 'localhost')
+ext.grpcPort        = prop('grpcPort', '9002')
+ext.protobufPort    = prop('protobufPort', '9000')
+ext.jsonPort        = prop('jsonPort', '9001')
+ext.serviceHost     = prop('serviceHost', 'localhost')
+ext.servicePort     = prop('servicePort', '8000')
+ext.nodeName        = prop('nodeName', 'node1')
+ext.regOn           = prop('regOn', 'true')
+ext.message         = prop('message', 'Hola SDGT')
+ext.auto            = prop('auto', '0')
+ext.rpcTimeoutMs    = prop('rpcTimeoutMs', '2500')
+ext.simulateDelayMs = prop('simulateDelayMs', '0')
+
+// 1) Registry Service central
+tasks.register('runRegistryServer', JavaExec) {
+    group = 'sdgt'
+    description = 'Inicia el servicio central Registry (gRPC por defecto en puerto 9002)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'registry.Server'
+    args protobufPort, jsonPort, grpcPort
+}
+
+// Alias compatible con la guia (gradle runRegistry)
+tasks.register('runRegistry') {
+    group = 'sdgt'
+    description = 'Alias de runRegistryServer'
+    dependsOn 'runRegistryServer'
+}
+
+// 2) TaskServer Node (Echo, Joke, Timer, Hometowns, RockPaperScissors y TaskManager)
+tasks.register('runNode', JavaExec) {
+    group = 'sdgt'
+    description = 'Inicia un nodo TaskServer y lo registra automaticamente si -PregOn=true'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'sdgt.node.Node'
+    args registryHost, grpcPort, serviceHost, servicePort, nodeName, regOn, simulateDelayMs
+}
+
+// 3) Client Application (interactivo o -Pauto=1; con Registry + Round-Robin + Failover o directo)
+tasks.register('runClient', JavaExec) {
+    group = 'sdgt'
+    description = 'Inicia el cliente gRPC (interactivo o automatico con -Pauto=1)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'sdgt.client.Client'
+    standardInput = System.in
+    args serviceHost, servicePort, registryHost, grpcPort, message, regOn, auto, rpcTimeoutMs
+}
+
+// Alias compatible con el starter original (gradle runClientJava)
+tasks.register('runClientJava') {
+    group = 'sdgt'
+    description = 'Alias de runClient'
+    dependsOn 'runClient'
+}
