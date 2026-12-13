@@ -4,8 +4,6 @@ import io.grpc.stub.StreamObserver;
 import service.ClientRequest;
 import service.EchoGrpc;
 import service.ServerResponse;
-
-/** Servicio base Echo (echomessage.proto). */
 public class EchoImpl extends EchoGrpc.EchoImplBase {
     private final Node node;
 

@@ -6,15 +6,11 @@ option java_outer_classname = "TaskProto";
 
 package services;
 
-// Servicio propio del Proyecto Final (SDGT): Gestion Distribuida de Tareas Pendientes.
-// Cumple Tarea 2 (>= 2 RPCs distintos, entradas requeridas, respuestas distintas, campo repeated)
-// y soporta replicacion entre nodos TaskServer para alta disponibilidad.
 service TaskManager {
   rpc createTask (CreateTaskReq) returns (TaskRes) {}
   rpc listTasks (ListTasksReq) returns (TaskListRes) {}
   rpc completeTask (TaskIdReq) returns (TaskRes) {}
   rpc deleteTask (TaskIdReq) returns (TaskRes) {}
-  // RPC interno de sincronizacion entre replicas TaskServer
   rpc replicate (ReplicateReq) returns (TaskRes) {}
 }
 
@@ -22,11 +18,11 @@ message Task {
   string id = 1;
   string title = 2;
   string description = 3;
-  string priority = 4;        // "ALTA", "MEDIA", "BAJA"
+  string priority = 4;
   bool done = 5;
   int64 createdAt = 6;
-  string createdByNode = 7;   // nodo que registro originalmente la tarea
-  string requestId = 8;       // clave de idempotencia ante reintentos por failover
+  string createdByNode = 7;
+  string requestId = 8;
 }
 
 message CreateTaskReq {
@@ -37,7 +33,7 @@ message CreateTaskReq {
 }
 
 message ListTasksReq {
-  string filter = 1;          // "all", "pending", "done"
+  string filter = 1;
 }
 
 message TaskIdReq {

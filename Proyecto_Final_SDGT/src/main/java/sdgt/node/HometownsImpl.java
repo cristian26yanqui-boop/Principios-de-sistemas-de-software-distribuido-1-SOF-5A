@@ -17,8 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-
-/** Servicio Hometowns (hometowns.proto) con persistencia en archivo JSON. */
 public class HometownsImpl extends HometownsGrpc.HometownsImplBase {
     private final Node node;
     private final File storeFile;

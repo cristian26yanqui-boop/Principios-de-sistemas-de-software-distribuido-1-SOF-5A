@@ -6,11 +6,6 @@ import service.RegistryGrpc;
 import service.ServicesListRes;
 
 import java.util.List;
-
-/**
- * Responde a las consultas GetServices del Registry central (usado tanto al registrar
- * el nodo como durante el chequeo de salud checkAlive del Registry).
- */
 public class RegistryAnswerImpl extends RegistryGrpc.RegistryImplBase {
     private final List<String> services;
 

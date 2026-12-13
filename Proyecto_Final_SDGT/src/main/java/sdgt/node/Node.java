@@ -9,12 +9,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
-/**
- * Nodo TaskServer gRPC del Sistema Distribuido de Gestion de Tareas (SDGT).
- * Expone TaskManager (servicio propio SDGT) mas Echo, Joke, Timer, Hometowns y RockPaperScissors,
- * y se registra automaticamente en el Registry central cuando regOn=true.
- */
 public class Node {
     private final String serviceHost;
     private final int servicePort;
@@ -42,8 +36,6 @@ public class Node {
     public RegisterAgent getRegisterAgent() {
         return registerAgent;
     }
-
-    /** Retardo opcional para probar la deteccion de timeout (DEADLINE_EXCEEDED) en el Cliente. */
     public void maybeSimulateDelay(String method) {
         if (simulateDelayMs > 0) {
             System.out.println("[" + getNodeLabel() + "] Simulando latencia de "

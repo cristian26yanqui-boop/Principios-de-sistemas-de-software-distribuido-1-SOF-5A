@@ -12,12 +12,6 @@ import service.ServicesListRes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
-/**
- * Agente de registro automatico del TaskServer en el Registry central.
- * Es resiliente ante un Registry caido o iniciado mas tarde: reintenta en segundo plano
- * sin interrumpir la ejecucion del servidor gRPC.
- */
 public class RegisterAgent extends Thread {
     private final String registryHost;
     private final int registryPort;
@@ -49,7 +43,7 @@ public class RegisterAgent extends Thread {
     @Override
     public void run() {
         try {
-            Thread.sleep(700); // dar tiempo a que el servidor gRPC local quede escuchando
+            Thread.sleep(700);
         } catch (InterruptedException e) {
             return;
         }
@@ -108,11 +102,6 @@ public class RegisterAgent extends Thread {
             shutdownChannel(channel);
         }
     }
-
-    /**
-     * Consulta al Registry los demas nodos TaskServer activos (excluyendose a si mismo)
-     * para replicar el estado de tareas o sincronizar al arrancar.
-     */
     public List<Connection> findPeerNodes(String serviceMethod) {
         List<Connection> peers = new ArrayList<>();
         for (int attempt = 1; attempt <= 2; attempt++) {
@@ -134,7 +123,6 @@ public class RegisterAgent extends Thread {
                 }
                 return peers;
             } catch (Exception e) {
-                // Reintento 1 vez por si Registry.jar disparo ConcurrentModificationException al purgar un nodo caido
                 if (attempt == 2) {
                     return peers;
                 }

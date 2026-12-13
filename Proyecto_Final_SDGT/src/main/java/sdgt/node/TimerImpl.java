@@ -10,8 +10,6 @@ import service.TimerResponse;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-/** Servicio Timer (timer.proto): temporizadores concurrentes con nombre en el servidor. */
 public class TimerImpl extends TimerGrpc.TimerImplBase {
     private final Node node;
     private final Map<String, Long> timers = new LinkedHashMap<>();

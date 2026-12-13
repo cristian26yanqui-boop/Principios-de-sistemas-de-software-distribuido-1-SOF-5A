@@ -20,12 +20,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-
-/**
- * Despachador gRPC con Descubrimiento Dinamico (C2), Balanceo Round-Robin (C3)
- * y Tolerancia a Fallos con Timeout + Reintento Automatico en Replicas (C4),
- * ademas de resiliencia ante un Registry caido (C1).
- */
 public class RoundRobinDispatcher implements AutoCloseable {
 
     @FunctionalInterface
@@ -86,13 +80,6 @@ public class RoundRobinDispatcher implements AutoCloseable {
 
     public boolean isRegOn() { return regOn; }
     public long getRpcTimeoutMs() { return rpcTimeoutMs; }
-
-    /**
-     * Ejecuta una llamada gRPC aplicando:
-     * 1) Descubrimiento dinamico en el Registry antes de cada solicitud (C2).
-     * 2) Seleccion secuencial Round-Robin determinista (C3).
-     * 3) Timeout explicito y reintento automatico en replicas alternativas si un nodo falla (C4).
-     */
     public <T> ExecutionResult<T> execute(String serviceMethod, RpcCall<T> call) {
         List<Connection> candidates = resolveTargets(serviceMethod);
         if (candidates.isEmpty()) {
@@ -146,8 +133,6 @@ public class RoundRobinDispatcher implements AutoCloseable {
         String summary = "Todos los nodos fallaron para " + serviceMethod + ": " + failedNodes;
         throw new DispatchException(summary, lastErr);
     }
-
-    /** Consulta el Registry antes de cada solicitud (C2) o usa fallback robusto si el Registry cae (C1). */
     private List<Connection> resolveTargets(String serviceMethod) {
         if (!regOn) {
             return Collections.singletonList(directConnection());
@@ -163,33 +148,23 @@ public class RoundRobinDispatcher implements AutoCloseable {
         }
 
         if (discovered != null) {
-            // El Registry respondio correctamente pero no hay nodos registrados para este metodo
             System.err.println("[Discovery] Registry activo pero sin nodos registrados para " + serviceMethod + ".");
             return Collections.emptyList();
         }
-
-        // El Registry no respondio (caido / inaccesible): aplicamos resiliencia (C1)
         List<Connection> cached = lastKnownCache.get(serviceMethod);
         if (cached != null && !cached.isEmpty()) {
-            System.err.println("[Resiliencia C1] Registry no disponible en "
+            System.err.println("[Aviso] Registry no disponible en "
                     + registryHost + ":" + registryPort
                     + ". Usando cache local de replicas: " + formatNodeList(cached));
             return cached;
         }
 
-        System.err.println("[Resiliencia C1] Registry no disponible en "
+        System.err.println("[Aviso] Registry no disponible en "
                 + registryHost + ":" + registryPort
                 + " y sin cache previa. Usando nodo de respaldo directo "
                 + directHost + ":" + directPort + ".");
         return Collections.singletonList(directConnection());
     }
-
-    /**
-     * Consulta Registry.findServers con reintento automatico (hasta 3 intentos) para absorber
-     * de forma transparente el ConcurrentModificationException que Registry.jar dispara al purgar
-     * un nodo recien caido durante checkAlive().
-     * Retorna null si el Registry esta inalcanzable; lista (posiblemente vacia) si respondio.
-     */
     private List<Connection> queryRegistryServers(String serviceMethod) {
         for (int attempt = 1; attempt <= 3; attempt++) {
             ManagedChannel regChannel = ManagedChannelBuilder.forAddress(registryHost, registryPort)
@@ -208,7 +183,6 @@ public class RoundRobinDispatcher implements AutoCloseable {
             } catch (StatusRuntimeException e) {
                 Status.Code code = e.getStatus().getCode();
                 if (code == Status.Code.UNKNOWN && attempt < 3) {
-                    // Registry.jar purgo un nodo caido en checkAlive(); en el siguiente intento ya estara limpio
                     sleepQuietly(150);
                     continue;
                 }
@@ -225,8 +199,6 @@ public class RoundRobinDispatcher implements AutoCloseable {
         }
         return null;
     }
-
-    /** Lista todos los servicios descubiertos en el Registry (con resiliencia ante fallos). */
     public List<String> listSupportedServices() {
         if (!regOn) {
             return Collections.emptyList();
@@ -259,8 +231,6 @@ public class RoundRobinDispatcher implements AutoCloseable {
         }
         return null;
     }
-
-    /** Lista los nodos TaskServer activos actualmente en el Registry. */
     public List<Connection> listActiveNodes(String serviceMethod) {
         if (!regOn) {
             return Collections.singletonList(directConnection());

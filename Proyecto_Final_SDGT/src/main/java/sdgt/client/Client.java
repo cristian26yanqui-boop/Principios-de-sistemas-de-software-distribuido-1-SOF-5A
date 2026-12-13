@@ -43,14 +43,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-
-/**
- * Cliente gRPC del Sistema Distribuido de Gestion de Tareas (SDGT).
- * Soporta:
- *  - Modo interactivo (menu completo en consola)
- *  - Modo automatico (-Pauto=1 / -Pauto=true) para pruebas reproducibles de todos los servicios,
- *    descubrimiento dinamico, balanceo Round-Robin y tolerancia a fallos.
- */
 public class Client {
 
     private static final String SVC_TASK_CREATE   = "services.TaskManager/createTask";
@@ -77,10 +69,6 @@ public class Client {
         this.dispatcher = dispatcher;
         this.defaultMessage = defaultMessage;
     }
-
-    // -------------------------------------------------------------------------
-    // Operaciones SDGT (TaskManager)
-    // -------------------------------------------------------------------------
     public RoundRobinDispatcher.ExecutionResult<TaskRes> createTask(String title, String description, String priority) {
         String reqId = UUID.randomUUID().toString();
         CreateTaskReq req = CreateTaskReq.newBuilder()
@@ -124,10 +112,6 @@ public class Client {
                         .withDeadlineAfter(timeoutMs, TimeUnit.MILLISECONDS)
                         .deleteTask(req));
     }
-
-    // -------------------------------------------------------------------------
-    // Operaciones servicios base y adicionales (Echo, Joke, Timer, Hometowns, RPS)
-    // -------------------------------------------------------------------------
     public RoundRobinDispatcher.ExecutionResult<ServerResponse> echo(String msg) {
         ClientRequest req = ClientRequest.newBuilder().setMessage(msg).build();
         return dispatcher.execute(SVC_ECHO, (ch, timeoutMs) ->
@@ -216,10 +200,6 @@ public class Client {
                         .withDeadlineAfter(timeoutMs, TimeUnit.MILLISECONDS)
                         .leaderboard(Empty.newBuilder().build()));
     }
-
-    // -------------------------------------------------------------------------
-    // Modo Automatico (-Pauto=1): bateria completa y verificable
-    // -------------------------------------------------------------------------
     public void runAutoSuite() {
         System.out.println("\n============================================================");
         System.out.println("  MODO AUTOMATICO (-Pauto=1) - VERIFICACION COMPLETA SDGT");
@@ -229,7 +209,6 @@ public class Client {
         int failoverCount = 0;
 
         try {
-            // 0) Inspeccion del Registry
             if (dispatcher.isRegOn()) {
                 List<Connection> nodes = dispatcher.listActiveNodes(SVC_TASK_LIST);
                 if (nodes != null) {
@@ -241,8 +220,6 @@ public class Client {
                     System.out.println("\n[0] Registry no disponible -> ejecutando con resiliencia/fallback.");
                 }
             }
-
-            // 1) TaskManager CRUD + Balanceo Round-Robin + Replicacion
             System.out.println("\n[1] Servicio propio TaskManager (SDGT) - Crear, Listar, Completar, Eliminar");
             var r1 = createTask("Configurar clúster gRPC", "Levantar Registry y 3 nodos TaskServer", "ALTA");
             track(distribution, r1); if (r1.isFailedOver()) failoverCount++;
@@ -258,8 +235,6 @@ public class Client {
             track(distribution, r3); if (r3.isFailedOver()) failoverCount++;
             String id3 = r3.getResponse().getTask().getId();
             System.out.println("    -> Creada " + id3 + " por " + r3.getResponse().getHandledByNode());
-
-            // 3 lecturas consecutivas para evidenciar Round-Robin y replicacion del estado
             for (int i = 1; i <= 3; i++) {
                 var rl = listTasks("all");
                 track(distribution, rl); if (rl.isFailedOver()) failoverCount++;
@@ -279,14 +254,10 @@ public class Client {
             track(distribution, rd); if (rd.isFailedOver()) failoverCount++;
             System.out.println("    -> deleteTask(" + id3 + ") ok=" + rd.getResponse().getIsSuccess()
                     + " en " + rd.getResponse().getHandledByNode());
-
-            // 2) Servicio base Echo
             System.out.println("\n[2] Servicio Echo");
             var re = echo(defaultMessage);
             track(distribution, re); if (re.isFailedOver()) failoverCount++;
             System.out.println("    -> Echo respuesta: \"" + re.getResponse().getMessage() + "\" [" + re.getServedBy() + "]");
-
-            // 3) Servicio base Joke
             System.out.println("\n[3] Servicio Joke");
             var rj1 = setJoke("Por que gRPC es tan rapido? Porque habla en Protocol Buffers!");
             track(distribution, rj1); if (rj1.isFailedOver()) failoverCount++;
@@ -296,8 +267,6 @@ public class Client {
             for (String j : rj2.getResponse().getJokeList()) {
                 System.out.println("    -> Chiste: " + j);
             }
-
-            // 4) Servicio adicional 1: Timer
             System.out.println("\n[4] Servicio Timer");
             String tName = "demo-" + (System.currentTimeMillis() % 10000);
             var rt1 = timerStart(tName);
@@ -307,8 +276,6 @@ public class Client {
             var rt2 = timerList();
             track(distribution, rt2); if (rt2.isFailedOver()) failoverCount++;
             System.out.println("    -> Timer/list: " + rt2.getResponse().getTimersCount() + " temporizador(es) en " + rt2.getServedBy());
-
-            // 5) Servicio adicional 2: Hometowns
             System.out.println("\n[5] Servicio Hometowns");
             var rh1 = hometownsWrite("Carlos Mena", "Cuenca", "Azuay");
             track(distribution, rh1); if (rh1.isFailedOver()) failoverCount++;
@@ -319,8 +286,6 @@ public class Client {
             var rh3 = hometownsSearch("Quito");
             track(distribution, rh3); if (rh3.isFailedOver()) failoverCount++;
             System.out.println("    -> Hometowns/search(Quito): " + rh3.getResponse().getHometownsCount() + " coincidencia(s) [" + rh3.getServedBy() + "]");
-
-            // 6) Servicio adicional 3: RockPaperScissors
             System.out.println("\n[6] Servicio RockPaperScissors");
             var rps1 = rpsPlay("Cristian", PlayReq.Played.ROCK);
             track(distribution, rps1); if (rps1.isFailedOver()) failoverCount++;
@@ -328,8 +293,6 @@ public class Client {
             var rps2 = rpsLeaderboard();
             track(distribution, rps2); if (rps2.isFailedOver()) failoverCount++;
             System.out.println("    -> RPS/leaderboard: " + rps2.getResponse().getLeaderboardCount() + " jugador(es) [" + rps2.getServedBy() + "]");
-
-            // Resumen de distribucion Round-Robin y Failover
             System.out.println("\n============================================================");
             System.out.println("  RESUMEN DE DISTRIBUCION DE CARGA (ROUND-ROBIN + FAILOVER)");
             System.out.println("============================================================");
@@ -348,10 +311,6 @@ public class Client {
     private static void track(Map<String, Integer> dist, RoundRobinDispatcher.ExecutionResult<?> r) {
         dist.merge(r.getServedBy(), 1, Integer::sum);
     }
-
-    // -------------------------------------------------------------------------
-    // Modo Interactivo
-    // -------------------------------------------------------------------------
     public void runInteractive() {
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         boolean running = true;
@@ -360,7 +319,7 @@ public class Client {
             printMenu();
             String choice = readLine(in, "Seleccione una opcion: ");
             if (choice == null) {
-                break; // EOF limpio
+                break;
             }
             try {
                 switch (choice.trim()) {

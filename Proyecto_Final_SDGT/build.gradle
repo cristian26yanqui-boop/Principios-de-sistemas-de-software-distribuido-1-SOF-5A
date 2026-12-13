@@ -3,7 +3,7 @@ plugins {
     id 'com.google.protobuf' version '0.9.4'
 }
 
-description = 'SDGT - Sistema Distribuido de Gestion de Tareas (gRPC + Registry)'
+description = 'SDGT - Sistema Distribuido de Gestion de Tareas'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_11
@@ -37,9 +37,6 @@ protobuf {
     generateProtoTasks { all()*.plugins { grpc {} } }
 }
 
-// ---------------------------------------------------------------------------
-// Parametros por defecto (sobrescribibles con -Pnombre=valor)
-// ---------------------------------------------------------------------------
 def prop = { String name, Object dflt -> (project.findProperty(name) ?: dflt).toString() }
 
 ext.registryHost    = prop('registryHost', 'localhost')
@@ -55,44 +52,34 @@ ext.auto            = prop('auto', '0')
 ext.rpcTimeoutMs    = prop('rpcTimeoutMs', '2500')
 ext.simulateDelayMs = prop('simulateDelayMs', '0')
 
-// 1) Registry Service central
 tasks.register('runRegistryServer', JavaExec) {
     group = 'sdgt'
-    description = 'Inicia el servicio central Registry (gRPC por defecto en puerto 9002)'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'registry.Server'
     args protobufPort, jsonPort, grpcPort
 }
 
-// Alias compatible con la guia (gradle runRegistry)
 tasks.register('runRegistry') {
     group = 'sdgt'
-    description = 'Alias de runRegistryServer'
     dependsOn 'runRegistryServer'
 }
 
-// 2) TaskServer Node (Echo, Joke, Timer, Hometowns, RockPaperScissors y TaskManager)
 tasks.register('runNode', JavaExec) {
     group = 'sdgt'
-    description = 'Inicia un nodo TaskServer y lo registra automaticamente si -PregOn=true'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'sdgt.node.Node'
     args registryHost, grpcPort, serviceHost, servicePort, nodeName, regOn, simulateDelayMs
 }
 
-// 3) Client Application (interactivo o -Pauto=1; con Registry + Round-Robin + Failover o directo)
 tasks.register('runClient', JavaExec) {
     group = 'sdgt'
-    description = 'Inicia el cliente gRPC (interactivo o automatico con -Pauto=1)'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'sdgt.client.Client'
     standardInput = System.in
     args serviceHost, servicePort, registryHost, grpcPort, message, regOn, auto, rpcTimeoutMs
 }
 
-// Alias compatible con el starter original (gradle runClientJava)
 tasks.register('runClientJava') {
     group = 'sdgt'
-    description = 'Alias de runClient'
     dependsOn 'runClient'
 }

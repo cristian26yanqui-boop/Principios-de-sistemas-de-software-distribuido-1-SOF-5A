@@ -14,12 +14,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-
-/** Servicio RockPaperScissors (rockpaperscissors.proto) con marcador por jugador. */
 public class RockPaperScissorsImpl extends RockPaperScissorsGrpc.RockPaperScissorsImplBase {
     private final Node node;
     private final Random random = new Random();
-    private final Map<String, int[]> stats = new HashMap<>(); // [wins, losses]
+    private final Map<String, int[]> stats = new HashMap<>();
 
     public RockPaperScissorsImpl(Node node) {
         this.node = node;

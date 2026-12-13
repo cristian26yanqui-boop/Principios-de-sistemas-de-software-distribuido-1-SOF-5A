@@ -9,8 +9,6 @@ import service.JokeSetRes;
 
 import java.util.ArrayList;
 import java.util.List;
-
-/** Servicio base Joke (joke.proto) mejorado: seguro ante hilos y sin agotar la lista. */
 public class JokeImpl extends JokeGrpc.JokeImplBase {
     private final Node node;
     private final List<String> jokes = new ArrayList<>();

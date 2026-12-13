@@ -25,12 +25,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-
-/**
- * Servicio principal del Proyecto Final SDGT (task.proto).
- * Gestiona tareas pendientes con idempotencia por requestId, persistencia atomica en JSON
- * y replicacion automatica entre todas las replicas TaskServer registradas en el Registry.
- */
 public class TaskManagerImpl extends TaskManagerGrpc.TaskManagerImplBase {
     private final Node node;
     private final File storeFile;
@@ -204,8 +198,6 @@ public class TaskManagerImpl extends TaskManagerGrpc.TaskManagerImplBase {
         System.out.println("[" + node.getNodeLabel() + "] Replicacion recibida: " + req.getOp() + " " + t.getId());
         sendTaskRes(responseObserver, true, "", t);
     }
-
-    /** Al arrancar e incorporarse al cluster, sincroniza tareas existentes desde una replica activa. */
     public void syncFromPeer() {
         RegisterAgent reg = node.getRegisterAgent();
         if (reg == null) return;
@@ -235,7 +227,6 @@ public class TaskManagerImpl extends TaskManagerGrpc.TaskManagerImplBase {
                     return;
                 }
             } catch (Exception ignored) {
-                // intentar con el siguiente peer
             } finally {
                 shutdownQuietly(ch);
             }
